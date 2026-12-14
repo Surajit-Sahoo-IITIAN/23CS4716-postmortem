@@ -6,6 +6,17 @@
   <title>Ultimate Post-Mortem | AI for Business Analytics (23CS4716)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     body {
@@ -93,9 +104,6 @@
       <div class="flex items-center gap-2">
         <button onclick="openForensicMap()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/30 transition flex items-center gap-1.5">
           <span>🗺️</span> Full Paper Forensic Map
-        </button>
-        <button onclick="toggleProfModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition flex items-center gap-1.5">
-          <span>⚙️</span> Prof Setup
         </button>
       </div>
     </div>
@@ -372,8 +380,8 @@
 
     <!-- ==================== SCREEN 4: CERTIFICATE ==================== -->
     <section id="screen-certificate" class="hidden animate-enter">
-      <!-- Sync Status & Action Bar -->
-      <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-6 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+      <!-- Sync Status & Interactive Controls Bar -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-5 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
         <div class="flex items-center gap-2.5">
           <span id="sync-dot" class="w-3 h-3 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="sync-status-text" class="text-xs sm:text-sm font-semibold text-slate-200">Syncing to Professor's Google Sheet...</span>
@@ -381,6 +389,12 @@
         <div class="flex flex-wrap items-center gap-2">
           <button id="retry-sync-btn" onclick="syncToGoogleSheet()" class="hidden text-xs font-bold px-3 py-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 cursor-pointer">
             ↻ Retry Sync
+          </button>
+          <button onclick="cycleCertTheme()" class="text-xs font-bold px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 transition cursor-pointer">
+            🎨 Certificate Style
+          </button>
+          <button onclick="toggleCertBreakdown()" class="text-xs font-bold px-3 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-400/40 transition cursor-pointer">
+            📊 Question Breakdown
           </button>
           <button onclick="copySummary()" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 transition cursor-pointer">
             📋 Copy Summary
@@ -391,12 +405,15 @@
         </div>
       </div>
 
-      <!-- Printable Certificate -->
-      <div class="cert-paper rounded-2xl p-6 sm:p-10">
-        <div class="cert-border rounded-xl p-6 sm:p-10 text-center">
-          <div class="text-xs font-mono-code uppercase tracking-[0.25em] text-amber-800 font-bold mb-2">
-            B.Tech VII Semester · Course Code: 23CS4716 · 14 December 2026
+      <!-- Printable Interactive Certificate -->
+      <div id="cert-card-outer" class="cert-paper rounded-2xl p-6 sm:p-10 transition-all duration-300">
+        <div id="cert-card-inner" class="cert-border rounded-xl p-6 sm:p-10 text-center relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-code uppercase tracking-[0.2em] text-amber-900/80 font-bold mb-3">
+            <span>B.Tech VII Sem · 23CS4716</span>
+            <span id="cert-code" onclick="copyCertCode()" title="Click to copy verification ID" class="cursor-pointer px-2.5 py-0.5 rounded bg-amber-900/10 hover:bg-amber-900/20 transition">ID: 23CS4716-LIVE</span>
+            <span>14 Dec 2026</span>
           </div>
+
           <h2 class="font-serif-cert text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-2">
             Certificate of Forensic Post-Mortem
           </h2>
@@ -404,50 +421,57 @@
             AI for Business Analytics — Semester End Examination Debrief &amp; Course Evaluation
           </p>
 
-          <p class="text-xs sm:text-sm uppercase tracking-widest text-slate-500 mb-1">This certifies that</p>
+          <p class="text-xs sm:text-sm uppercase tracking-widest text-slate-500 mb-1">Proudly awarded to</p>
           <div id="cert-name" class="font-serif-cert text-2xl sm:text-4xl font-bold text-indigo-950 border-b-2 border-amber-700/40 inline-block px-8 pb-1 mb-1">
             Student Name
           </div>
-          <div id="cert-usn" class="text-xs font-mono-code text-slate-600 mb-6">USN: 1DS23CS000</div>
+          <div id="cert-usn" class="text-xs font-mono-code text-slate-600 mb-5">USN: 1DS23CS000</div>
 
           <p class="text-sm sm:text-base text-slate-700 max-w-2xl mx-auto leading-relaxed mb-6">
-            has bravely completed the post-examination forensic autopsy across all <strong class="text-slate-900">10 SEE sub-questions (80 Marks)</strong>, mapped their answers against the official lecture slides and practice question banks, and contributed valuable feedback for future cohorts.
+            for completing the post-examination forensic autopsy across all <strong class="text-slate-900">10 SEE sub-questions (80 Marks)</strong>, benchmarking keywords against official lecture slides &amp; practice banks, and sharing course feedback.
           </p>
 
-          <!-- 4-Tier Performance Badges on Certificate -->
+          <!-- Interactive 4-Tier Performance Badges -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto mb-6 text-left">
-            <div class="p-3 rounded-xl bg-amber-100/80 border border-amber-400/60">
+            <div onclick="celebrateBadge('ovation')" class="cursor-pointer p-3 rounded-xl bg-amber-100/90 hover:bg-amber-200/80 border border-amber-400/70 transition">
               <div class="text-[11px] font-bold uppercase text-amber-900">👏 Standing Ovations</div>
               <div id="cert-ovations" class="text-lg font-black text-amber-950">0 / 10</div>
             </div>
-            <div class="p-3 rounded-xl bg-cyan-100/80 border border-cyan-400/60">
+            <div onclick="celebrateBadge('solid')" class="cursor-pointer p-3 rounded-xl bg-cyan-100/90 hover:bg-cyan-200/80 border border-cyan-400/70 transition">
               <div class="text-[11px] font-bold uppercase text-cyan-900">💪 Solid Attempts</div>
               <div id="cert-solids" class="text-lg font-black text-cyan-950">0 / 10</div>
             </div>
-            <div class="p-3 rounded-xl bg-orange-100/80 border border-orange-400/60">
+            <div class="p-3 rounded-xl bg-orange-100/90 border border-orange-400/70">
               <div class="text-[11px] font-bold uppercase text-orange-900">🤨 Reality Checks</div>
               <div id="cert-checks" class="text-lg font-black text-orange-950">0 / 10</div>
             </div>
-            <div class="p-3 rounded-xl bg-emerald-100/80 border border-emerald-400/60">
+            <div class="p-3 rounded-xl bg-emerald-100/90 border border-emerald-400/70">
               <div class="text-[11px] font-bold uppercase text-emerald-900">🎯 Projected Score</div>
               <div id="cert-score" class="text-lg font-black text-emerald-950">0 / 80</div>
             </div>
           </div>
 
+          <!-- Toggleable Per-Question Autopsy Matrix -->
+          <div id="cert-breakdown-panel" class="hidden max-w-2xl mx-auto mb-6 p-4 rounded-xl bg-white/85 border border-amber-800/20 text-left">
+            <div class="text-xs font-mono-code font-bold uppercase text-amber-900 mb-2">Sub-Question Autopsy Log</div>
+            <div id="cert-breakdown-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+          </div>
+
           <!-- Student Quote Box -->
-          <div id="cert-quote-box" class="max-w-xl mx-auto mb-8 px-5 py-3 rounded-xl bg-amber-50/90 border border-amber-300/80 text-xs sm:text-sm italic text-slate-700">
+          <div id="cert-quote-box" class="max-w-xl mx-auto mb-8 px-5 py-3 rounded-xl bg-amber-50/95 border border-amber-300/90 text-xs sm:text-sm italic text-slate-700">
             "Data tells us what happened; intelligent decisions shape what happens next."
           </div>
 
-          <!-- Signatures -->
+          <!-- Signatures & Interactive Seal -->
           <div class="flex flex-col sm:flex-row items-center justify-between gap-6 pt-4 border-t border-amber-800/20 text-left sm:text-center">
             <div>
               <div id="cert-date" class="text-xs font-mono-code text-slate-600">14 December 2026</div>
               <div class="text-[11px] uppercase tracking-wider text-slate-500">Verification Timestamp</div>
             </div>
-            <div class="px-4 py-1.5 rounded-full border-2 border-amber-700 text-amber-900 font-mono-code text-xs font-bold tracking-widest uppercase">
+            <button type="button" onclick="celebrateBadge('ovation')" title="Click to celebrate!"
+              class="px-4 py-1.5 rounded-full border-2 border-amber-700 bg-amber-100/70 hover:bg-amber-200/80 text-amber-900 font-mono-code text-xs font-bold tracking-widest uppercase transition cursor-pointer">
               ★ 7TH SEM SURVIVOR ★
-            </div>
+            </button>
             <div>
               <div class="font-serif-cert italic font-bold text-lg text-slate-900">Surajit Sahoo</div>
               <div class="text-[11px] uppercase tracking-wider text-slate-500">Instructor · AI for Business Analytics</div>
@@ -473,43 +497,6 @@
   </div>
 
   <!-- ==================== MODAL 2: PROFESSOR SETUP & GOOGLE SHEETS SYNC ==================== -->
-  <div id="prof-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 border border-amber-400/30 shadow-2xl">
-      <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
-        <div>
-          <span class="text-xs font-mono-code text-amber-400 uppercase">Instructor Control Panel</span>
-          <h3 class="text-xl font-extrabold text-white">Google Sheets Auto-Sync &amp; QR Link</h3>
-        </div>
-        <button onclick="toggleProfModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold cursor-pointer">✕ Close</button>
-      </div>
-
-      <div class="space-y-5 text-sm">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-            Google Apps Script Web App URL (ends in /exec)
-          </label>
-          <input id="webhook-input" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-code text-xs focus:outline-none focus:border-amber-400" />
-          <p class="text-xs text-slate-400 mt-1.5">
-            Tip: You can also paste this URL directly into <code class="text-amber-300">DEFAULT_SCRIPT_URL</code> in <code class="text-amber-300">index.html</code> before uploading to GitHub so every student is pre-connected automatically.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap gap-2.5">
-          <button onclick="saveWebhook()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer">
-            💾 Save Webhook URL
-          </button>
-          <button onclick="testWebhook()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 font-bold text-xs cursor-pointer">
-            🧪 Send Test Row to Sheet
-          </button>
-          <button onclick="copyShareLink()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs cursor-pointer">
-            🔗 Copy Pre-Configured Student Link
-          </button>
-        </div>
-
-        <div id="prof-status-msg" class="text-xs font-mono-code text-emerald-300 hidden"></div>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -680,10 +667,12 @@
           { term: "Business Application (Telecom Churn / Credit Default)", ref: "Mod 3 QB Q1, Q2" }
         ],
         modelAnswer: `
-          <p><strong>1. Problem Formulation (Module 3 QB Q1 &amp; Q2):</strong> Logistic regression models binary business outcomes $Y \in \{0, 1\}$—such as <em>customer churn vs. retention</em> or <em>loan default vs. non-default</em>—from customer/transaction predictors $X = (x_1, \dots, x_p)$.</p>
-          <p><strong>2. Linear Score &amp; Sigmoid Transformation (Module 3 QB Q2b &amp; Q3):</strong> First, predictors are combined into a linear log-odds score $z = \beta_0 + \beta_1 x_1 + \dots + \beta_p x_p$. The <strong>logistic (sigmoid) function</strong> maps $z \in (-\infty, +\infty)$ into a valid probability:<br>
-          $$P(Y=1 \mid X) = \sigma(z) = \frac{1}{1 + e^{-z}} \in (0, 1)$$</p>
-          <p><strong>3. Interpretability &amp; Thresholding (Module 3 QB Q2c–d, Q5 &amp; Q12):</strong> Positive coefficients ($\beta_j > 0$) increase default/churn odds (quantified via <strong>odds ratios</strong> $e^{\beta_j}$). Finally, predicted probabilities are converted into discrete actions using a <strong>decision threshold</strong> $\tau$ (default 0.5, or tuned to balance false-positive vs. false-negative business costs).</p>
+          <p><strong>1. Problem Formulation (Module 3 QB Q1 &amp; Q2):</strong> Logistic regression models binary business outcomes $Y \in \{0, 1\}$—such as <em>customer churn</em> ($Y=1$) vs. <em>retention</em> ($Y=0$), or <em>loan default</em> vs. <em>non-default</em>—using predictor features $X = (x_1, x_2, \dots, x_p)$.</p>
+          <p><strong>2. Log-Odds &amp; Sigmoid Function (Module 3 QB Q2b &amp; Q3):</strong> Predictors combine linearly into the log-odds (logit) score:<br>
+          $$z = \ln\!\left(\frac{p}{1-p}\right) = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_p x_p$$
+          Applying the <strong>sigmoid (logistic) function</strong> maps $z \in (-\infty, +\infty)$ smoothly onto $(0, 1)$:<br>
+          $$P(Y=1 \mid X) = \sigma(z) = \frac{1}{1 + e^{-z}}$$</p>
+          <p><strong>3. Estimation, Odds Ratios &amp; Decision Threshold (Module 3 QB Q2c–d, Q5 &amp; Q12):</strong> Parameters $\beta$ are estimated via <strong>Maximum Likelihood Estimation (MLE)</strong> (minimizing log-loss / binary cross-entropy). A positive slope ($\beta_j > 0$) means increasing $x_j$ (holding other predictors fixed) multiplies the odds $\frac{p}{1-p}$ by the <strong>odds ratio</strong> $e^{\beta_j} > 1$. Predicted probabilities are then mapped to classes using a threshold $\tau$ (e.g., $0.5$, or tuned based on False Negative vs. False Positive business cost).</p>
         `
       },
       {
@@ -707,10 +696,12 @@
         ],
         modelAnswer: `
           <p><strong>1. Concept &amp; Transaction Representation (Module 4 QB Q6 &amp; Q7a–b):</strong> <strong>Market Basket Analysis (MBA)</strong> mines point-of-sale transaction baskets to discover products frequently purchased together, expressed as <strong>association rules</strong> $X \Rightarrow Y$ (antecedent $X$ implies consequent $Y$, e.g., <em>Bread $\Rightarrow$ Butter</em> or <em>Pasta $\Rightarrow$ Pasta Sauce</em>).</p>
-          <p><strong>2. Rule Evaluation Metrics (Module 4 QB Q5 &amp; Q6):</strong><br>
-          • <strong>Support$(X \Rightarrow Y) = \frac{\text{Transactions with } X \text{ and } Y}{\text{Total Transactions}}$:</strong> Measures overall popularity/frequency of the itemset.<br>
-          • <strong>Confidence$(X \Rightarrow Y) = \frac{\text{Support}(X \cup Y)}{\text{Support}(X)}$:</strong> Conditional probability $P(Y \mid X)$ that a basket containing $X$ also includes $Y$.<br>
-          • <strong>Lift$(X \Rightarrow Y) = \frac{\text{Confidence}(X \Rightarrow Y)}{\text{Support}(Y)}$:</strong> Strength of association compared to random chance ($	ext{Lift} > 1$ indicates positive association).</p>
+          <p><strong>2. Rule Evaluation Metrics (Module 4 QB Q5 &amp; Q6):</strong></p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>Support:</strong> $\mathrm{Support}(X \Rightarrow Y) = P(X \cap Y) = \dfrac{\mathrm{Transactions\ with\ } X \mathrm{\ and\ } Y}{\mathrm{Total\ Transactions}}$ — measures how frequently the co-occurrence appears overall.</li>
+            <li><strong>Confidence:</strong> $\mathrm{Confidence}(X \Rightarrow Y) = P(Y \mid X) = \dfrac{\mathrm{Support}(X \cup Y)}{\mathrm{Support}(X)}$ — conditional likelihood of buying $Y$ given $X$ is in the basket.</li>
+            <li><strong>Lift:</strong> $\mathrm{Lift}(X \Rightarrow Y) = \dfrac{\mathrm{Confidence}(X \Rightarrow Y)}{\mathrm{Support}(Y)} = \dfrac{P(X \cap Y)}{P(X)P(Y)}$ — measures association strength above independence ($\mathrm{Lift} > 1$ = positive association, $\mathrm{Lift} = 1$ = independent, $\mathrm{Lift} < 1$ = negative/inhibiting).</li>
+          </ul>
           <p><strong>3. Retail Decisions (Module 4 QB Q7d):</strong> Used for <strong>aisle/shelf placement</strong>, <strong>product bundling &amp; combo discounts</strong>, and <strong>online "Frequently Bought Together" recommendations</strong>.</p>
         `
       },
@@ -735,7 +726,9 @@
         ],
         modelAnswer: `
           <p><strong>1. Text Preprocessing (Module 4 QB Q22a &amp; Q25a):</strong> Raw customer reviews are cleaned via lowercasing, tokenization, stop-word removal, and stemming/lemmatization.</p>
-          <p><strong>2. TF-IDF Representation (Module 4 QB Q21 &amp; Q24):</strong> Converts text into sparse numerical vectors by weighting terms that appear frequently in a specific review ($TF$) but rarely across all reviews ($IDF = \ln(N / DF(t))$), down-weighting generic filler words while highlighting distinctive product terms.</p>
+          <p><strong>2. TF-IDF Representation (Module 4 QB Q21 &amp; Q24):</strong> Converts reviews into sparse bag-of-n-grams vectors where each term's weight balances local frequency and corpus rarity:<br>
+          $$\mathrm{TF	ext{-}IDF}(t, d) = \mathrm{TF}(t, d) \times \ln\!\left(\frac{N}{\mathrm{DF}(t) + 1}\right) + 1 \quad \mathrm{(or\ } \mathrm{TF}(t,d) \times \ln\!\left(\frac{N}{\mathrm{DF}(t)}\right)\mathrm{)}$$
+          where $\mathrm{TF}(t,d)$ is term $t$'s frequency/weight in review $d$, $N$ is total reviews, and $\mathrm{DF}(t)$ is the number of reviews containing term $t$.</p>
           <p><strong>3. Word2Vec Embeddings (Module 4 QB Q22c &amp; Q23):</strong> Unlike TF-IDF (which treats words as independent tokens without meaning), <strong>Word2Vec</strong> learns dense, low-dimensional vector embeddings from surrounding context windows so semantically similar words (e.g., <em>"fast"</em> and <em>"quick"</em>) lie close together in vector space.</p>
           <p><strong>4. Sentiment Classification &amp; Business Value (Module 4 QB Q22d &amp; Q25d–e):</strong> Extracted TF-IDF or Word2Vec features feed supervised classifiers (e.g., Logistic Regression, SVM, neural nets) to label reviews as positive/negative, enabling teams to detect recurring defects (like battery issues) and prioritize product improvements.</p>
         `
@@ -815,7 +808,6 @@
         webhookUrl = w;
         localStorage.setItem("aiba_webhook_url", w);
       }
-      document.getElementById("webhook-input").value = webhookUrl;
     })();
 
     // Web Audio Sound Cues
@@ -1092,6 +1084,7 @@
 
       document.getElementById("step-commit").classList.add("hidden");
       document.getElementById("step-reveal").classList.remove("hidden");
+      if (window.MathJax && window.MathJax.typesetPromise) { window.MathJax.typesetPromise([document.getElementById("step-reveal")]); }
     }
 
     function nextQuestion() {
@@ -1229,6 +1222,35 @@
       navigator.clipboard.writeText(text).then(() => alert("Post-mortem summary copied to clipboard!"));
     }
 
+
+    let certThemeIdx = 0;
+    const CERT_THEMES = [
+      { bg: "linear-gradient(135deg, #fffdf7 0%, #fef9ec 50%, #fdf3d7 100%)", border: "#b45309" },
+      { bg: "linear-gradient(135deg, #f0fdf4 0%, #ecfeff 50%, #eff6ff 100%)", border: "#0f766e" },
+      { bg: "linear-gradient(135deg, #faf5ff 0%, #fdf2f8 50%, #fffbeb 100%)", border: "#6d28d9" }
+    ];
+    function cycleCertTheme() {
+      certThemeIdx = (certThemeIdx + 1) % CERT_THEMES.length;
+      const t = CERT_THEMES[certThemeIdx];
+      const outer = document.getElementById("cert-card-outer");
+      const inner = document.getElementById("cert-card-inner");
+      outer.style.background = t.bg;
+      inner.style.borderColor = t.border;
+    }
+    function toggleCertBreakdown() {
+      document.getElementById("cert-breakdown-panel").classList.toggle("hidden");
+    }
+    function celebrateBadge(kind) {
+      playTone(kind === "ovation" ? "ovation" : "solid");
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 55, spread: 65, origin: { y: 0.7 } });
+      }
+    }
+    function copyCertCode() {
+      const code = document.getElementById("cert-code").textContent.replace("ID: ", "");
+      navigator.clipboard.writeText(code);
+    }
+
     // Forensic Map Drawer
     function openForensicMap() {
       const container = document.getElementById("forensic-table-container");
@@ -1245,66 +1267,10 @@
         </div>
       `).join("");
       document.getElementById("forensic-modal").classList.remove("hidden");
+      if (window.MathJax && window.MathJax.typesetPromise) { window.MathJax.typesetPromise([document.getElementById("forensic-modal")]); }
     }
     function closeForensicMap() {
       document.getElementById("forensic-modal").classList.add("hidden");
-    }
-
-    // Professor Setup Modal
-    function toggleProfModal() {
-      document.getElementById("prof-modal").classList.toggle("hidden");
-    }
-    function saveWebhook() {
-      webhookUrl = document.getElementById("webhook-input").value.trim();
-      localStorage.setItem("aiba_webhook_url", webhookUrl);
-      const msg = document.getElementById("prof-status-msg");
-      msg.textContent = "✅ Webhook URL saved in browser!";
-      msg.classList.remove("hidden");
-    }
-    async function testWebhook() {
-      saveWebhook();
-      if (!webhookUrl) {
-        alert("Paste your Google Apps Script /exec URL first.");
-        return;
-      }
-      const msg = document.getElementById("prof-status-msg");
-      msg.textContent = "⏳ Sending TEST_ENTRY row to your Google Sheet...";
-      msg.classList.remove("hidden");
-      await fetch(webhookUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          studentName: "TEST_ENTRY (Prof. Surajit)",
-          usn: "23CS4716-CHECK",
-          attemptedCount: 10,
-          standingOvationCount: 8,
-          solidAttemptCount: 2,
-          realityCheckCount: 0,
-          skippedOrZeroCount: 0,
-          accuracy: "88%",
-          projectedMarks: "72/80",
-          fairness: 5,
-          favoriteTopic: "Module 3: Logistic Regression, Boosted Trees & ARIMA Forecasting",
-          advice: "Connection verified! Ready for 7th-sem students.",
-          breakdown: "TEST_PING_OK"
-        })
-      });
-      msg.textContent = "✅ Test row dispatched! Refresh your Google Sheet to confirm.";
-    }
-    function copyShareLink() {
-      saveWebhook();
-      if (!webhookUrl) {
-        alert("Paste your Google Apps Script /exec URL first.");
-        return;
-      }
-      const base = window.location.origin + window.location.pathname;
-      const shareable = `${base}?webhook=${encodeURIComponent(webhookUrl)}`;
-      navigator.clipboard.writeText(shareable).then(() => {
-        const msg = document.getElementById("prof-status-msg");
-        msg.textContent = `✅ Copied pre-configured student link: ${shareable}`;
-        msg.classList.remove("hidden");
-      });
     }
   </script>
 </body>
